@@ -14,8 +14,8 @@ _Docker installation, key generation, validator registration, systemd service se
 
 > **Author:** HazenNetworkSolutions  
 > **Network:** Espresso Mainnet 1  
-> **Image Tag:** 20260828  
-> **Last Updated:** 31 August 2026
+> **Image Tag:** 0.7.0.7  
+> **Last Updated:** 12 December 2026
 
 ---
 
@@ -99,7 +99,7 @@ mkdir -p /opt/espresso/keys /opt/espresso/store
 Pull the Espresso sequencer image (Mainnet 1):
 
 ```bash
-docker pull ghcr.io/espressosystems/espresso-sequencer/sequencer:20260828
+docker pull ghcr.io/espressosystems/espresso-sequencer/sequencer:0.7.0.7
 ```
 
 Pull the staking CLI image:
@@ -110,7 +110,7 @@ docker pull ghcr.io/espressosystems/espresso-sequencer/staking-cli:main
 
 > 💡 The sequencer image is ~500MB and may take a few minutes to download.
 >
-> ⚠️ **Note:** The official Espresso docs reference `espresso-network/sequencer` as the image path, but the correct registry path is `espresso-sequencer/sequencer` as used above. Use the commands in this guide.
+> ⚠️ **Note:** Official release notes now use the new image name `ghcr.io/espressosystems/espresso-network/espresso-node:<tag>`. The legacy name `ghcr.io/espressosystems/espresso-sequencer/sequencer:<tag>` is still published for the same tags, and the commands in this guide are tested with it. Pick one name and use it consistently in every command and in the systemd service.
 
 ---
 
@@ -120,7 +120,7 @@ Run the key generator to create your BLS (staking) and Schnorr (state) keys:
 
 ```bash
 docker run -v /opt/espresso/keys:/keys \
-  ghcr.io/espressosystems/espresso-sequencer/sequencer:20260828 \
+  ghcr.io/espressosystems/espresso-sequencer/sequencer:0.7.0.7 \
   keygen -o /keys
 ```
 
@@ -145,7 +145,7 @@ Next, generate the **x25519 key** (required for the upcoming Cliquenet protocol 
 ```bash
 docker run --rm \
   -v /opt/espresso/keys:/keys \
-  ghcr.io/espressosystems/espresso-sequencer/sequencer:20260828 \
+  ghcr.io/espressosystems/espresso-sequencer/sequencer:0.7.0.7 \
   keygen --scheme x25519 -o /keys
 ```
 
@@ -267,7 +267,7 @@ cat > /var/www/html/espresso/metadata.json << 'EOF'
   "description": "Your description here",
   "company_name": "Your Company Name",
   "company_website": "https://yourwebsite.com",
-  "client_version": "20260828",
+  "client_version": "0.7.0.7",
   "icon": {
     "14x14": {
       "@1x": "https://YOUR_DOMAIN/espresso/icon-14@1x.png",
@@ -387,7 +387,7 @@ You already generated an x25519 keypair in Step 4. Derive the public key from it
 
 ```bash
 docker run --rm -v /opt/espresso/keys:/keys \
-  ghcr.io/espressosystems/espresso-sequencer/sequencer:20260828 \
+  ghcr.io/espressosystems/espresso-sequencer/sequencer:0.7.0.7 \
   pub-key --scheme x25519 --key-file /keys/0.env
 ```
 
@@ -505,7 +505,7 @@ ExecStart=/usr/bin/docker run --name espresso \
   -p 8585:8585 \
   -p 9000:9000/udp \
   -p 9977:9977/tcp \
-  ghcr.io/espressosystems/espresso-sequencer/sequencer:20260828 \
+  ghcr.io/espressosystems/espresso-sequencer/sequencer:0.7.0.7 \
   sequencer -- http -- catchup -- status
 ExecStop=/usr/bin/docker stop espresso
 
@@ -687,6 +687,8 @@ systemctl stop espresso
 ## Updating the Node
 
 When a new image version is released (announced in the Espresso Discord `#mainnet-node-operator` channel):
+
+> ⚠️ Only use a tag whose GitHub release notes say **"Deployable on mainnet"**. Some releases are published for the decaf testnet only.
 
 1. Pull the new image:
 

@@ -14,8 +14,8 @@ _Docker kurulumu, key üretimi, validator kaydı, systemd servis kurulumu — ad
 
 > **Yazar:** HazenNetworkSolutions  
 > **Ağ:** Espresso Mainnet 1  
-> **Image Tag:** 20260828  
-> **Son Güncelleme:** 31 Ağustos 2026
+> **Image Tag:** 0.7.0.7  
+> **Son Güncelleme:** 12 Aralık 2026
 
 ---
 
@@ -99,7 +99,7 @@ mkdir -p /opt/espresso/keys /opt/espresso/store
 Espresso sequencer image'ını indirin (Mainnet 1):
 
 ```bash
-docker pull ghcr.io/espressosystems/espresso-sequencer/sequencer:20260828
+docker pull ghcr.io/espressosystems/espresso-sequencer/sequencer:0.7.0.7
 ```
 
 Staking CLI image'ını indirin:
@@ -110,7 +110,7 @@ docker pull ghcr.io/espressosystems/espresso-sequencer/staking-cli:main
 
 > 💡 Sequencer image'ı ~500MB'dır, indirilmesi birkaç dakika sürebilir.
 >
-> ⚠️ **Not:** Resmi Espresso dökümanlarında image path'i `espresso-network/sequencer` olarak gösteriliyor, ancak doğru registry path'i yukarıda kullanılan `espresso-sequencer/sequencer`'dır. Bu rehberdeki komutları kullanın.
+> ⚠️ **Not:** Resmi release notları artık yeni image adını kullanıyor: `ghcr.io/espressosystems/espresso-network/espresso-node:<tag>`. Eski ad `ghcr.io/espressosystems/espresso-sequencer/sequencer:<tag>` aynı tag'lerle yayınlanmaya devam ediyor ve bu rehberdeki komutlar onunla test edildi. Hangi adı seçerseniz tüm komutlarda ve systemd servisinde aynısını kullanın.
 
 ---
 
@@ -120,7 +120,7 @@ BLS (staking) ve Schnorr (state) key'lerinizi oluşturmak için key generator'ı
 
 ```bash
 docker run -v /opt/espresso/keys:/keys \
-  ghcr.io/espressosystems/espresso-sequencer/sequencer:20260828 \
+  ghcr.io/espressosystems/espresso-sequencer/sequencer:0.7.0.7 \
   keygen -o /keys
 ```
 
@@ -145,7 +145,7 @@ Ardından **x25519 key** oluşturun (yaklaşan Cliquenet protokol yükseltmesi i
 ```bash
 docker run --rm \
   -v /opt/espresso/keys:/keys \
-  ghcr.io/espressosystems/espresso-sequencer/sequencer:20260828 \
+  ghcr.io/espressosystems/espresso-sequencer/sequencer:0.7.0.7 \
   keygen --scheme x25519 -o /keys
 ```
 
@@ -267,7 +267,7 @@ cat > /var/www/html/espresso/metadata.json << 'EOF'
   "description": "Açıklamanız",
   "company_name": "Şirket Adınız",
   "company_website": "https://websiteniz.com",
-  "client_version": "20260828",
+  "client_version": "0.7.0.7",
   "icon": {
     "14x14": {
       "@1x": "https://DOMAININIZ/espresso/icon-14@1x.png",
@@ -387,7 +387,7 @@ Adım 4'te bir x25519 keypair zaten oluşturmuştunuz. Public key'i **güncel** 
 
 ```bash
 docker run --rm -v /opt/espresso/keys:/keys \
-  ghcr.io/espressosystems/espresso-sequencer/sequencer:20260828 \
+  ghcr.io/espressosystems/espresso-sequencer/sequencer:0.7.0.7 \
   pub-key --scheme x25519 --key-file /keys/0.env
 ```
 
@@ -505,7 +505,7 @@ ExecStart=/usr/bin/docker run --name espresso \
   -p 8585:8585 \
   -p 9000:9000/udp \
   -p 9977:9977/tcp \
-  ghcr.io/espressosystems/espresso-sequencer/sequencer:20260828 \
+  ghcr.io/espressosystems/espresso-sequencer/sequencer:0.7.0.7 \
   sequencer -- http -- catchup -- status
 ExecStop=/usr/bin/docker stop espresso
 
@@ -686,6 +686,8 @@ systemctl stop espresso
 ## Node Güncelleme
 
 Yeni bir image versiyonu yayınlandığında (Espresso Discord'unda `#mainnet-node-operator` kanalından duyurulur):
+
+> ⚠️ Yalnızca GitHub release notunda **"Deployable on mainnet"** yazan tag'i kullanın. Bazı sürümler sadece decaf testnet'i için yayınlanır.
 
 1. Yeni image'ı indirin:
 

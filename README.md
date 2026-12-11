@@ -14,8 +14,8 @@ _Docker installation, key generation, validator registration, systemd service se
 
 > **Author:** HazenNetworkSolutions  
 > **Network:** Espresso Mainnet 1  
-> **Image Tag:** 20260828  
-> **Last Updated:** 31 August 2026
+> **Image Tag:** 0.7.0.7  
+> **Last Updated:** 12 December 2026
 
 ---
 
